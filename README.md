@@ -1,6 +1,6 @@
 # 🃏 Pokémon TCG Duel Arena & Encyclopedia
 
-Aplicación web completa de **Pokémon Trading Card Game (TCG)** desarrollada en **PHP 8+**, **MySQL (PDO)** y **JavaScript Vanilla (ES6+)**. Incluye combates locales contra Inteligencia Artificial, multijugador online en tiempo real (Casual, Competitivo/Ranked y Salas Privadas), Tienda con apertura de sobres (Booster Packs), Colección de cartas sobre **173 expansiones**, Constructor de Mazos, Enciclopedia, **48 Emblemas/Logros**, Editor de Escenarios y Panel de Administración y Moderación con control de acceso por roles (RBAC).
+Aplicación web completa de **Pokémon Trading Card Game (TCG)** desarrollada en **PHP 8+**, **MySQL (PDO)** y **JavaScript Vanilla (ES6+)**. Incluye combates locales contra Inteligencia Artificial, multijugador online en tiempo real (Casual, Competitivo/Ranked y Salas Privadas), Tienda con apertura de sobres (Booster Packs), Colección de cartas sobre **177 expansiones (20.776 cartas)**, Constructor de Mazos, Enciclopedia, **48 Emblemas/Logros**, Editor de Escenarios y Panel de Administración y Moderación con control de acceso por roles (RBAC).
 
 ![PHP](https://img.shields.io/badge/PHP-8.0%2B-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0%20%2F%20MariaDB-4479A1?logo=mysql&logoColor=white)
@@ -37,7 +37,7 @@ Aplicación web completa de **Pokémon Trading Card Game (TCG)** desarrollada en
   - **WebSocket Daemon RFC 6455** (`server.php`): Alternativa en tiempo real para servidores locales o VPS con acceso CLI.
 
 ### 🛒 Tienda Pokémon (PokéShop), Economía y Colección
-- **Catálogo de 173 expansiones** (`cards/en/*.json`).
+- **Catálogo de 177 expansiones / 20.776 cartas** (`Sets/en.json` y `cards/en/*.json`), incluyendo la serie *Mega Evolution* hasta *Delta Reign* (`me6`) y *30th Celebration* (`me55` / `me55c`).
 - **Economía Dual**: **PokéCoins (🪙)** (500 iniciales al registrarse) y **Tickets de Sobre (🎟️)**.
 - **Apertura de Sobres (Booster Packs)**:
   - **Sobre Individual**: 100 🪙 o 1 🎟️ (10 cartas: 5 Comunes, 3 Poco Comunes, 1 Reverse Foil, 1 Hit con probabilidades: 70% Rare, 20% Rare Holo, 7% Ultra Rare, 3% Secret/Special Illustration).
@@ -78,7 +78,7 @@ Aplicación web completa de **Pokémon Trading Card Game (TCG)** desarrollada en
     - Edición completa de estadísticas (nombre en pantalla, victorias totales, partidas casuales/ranked, categoría y nivel ranked, rachas, daño máximo, monedas y tickets).
     - Habilitación/revocación manual de **cosméticos ampliados** (Avatares, Monedas, Fundas y Cajas de Mazo) validada contra lista blanca de archivos reales en `Assets/`.
     - Gestión individual y masiva en lote (*Habilitar Todos* / *Bloquear Todos* en una sola transacción SQL) de los **48 emblemas**.
-    - **Editor de Colección de Cartas (`user_cards`)**: selector por expansión (173 sets), buscador por nombre/ID, activación/revocación individual y acciones masivas (*Desbloquear Set* / *Revocar Set*) en una sola transacción.
+    - **Editor de Colección de Cartas (`user_cards`)**: selector por expansión (177 sets), buscador por nombre/ID, activación/revocación individual y acciones masivas (*Desbloquear Set* / *Revocar Set*) en una sola transacción.
 
 ---
 
@@ -103,7 +103,7 @@ flowchart LR
 
     subgraph Storage["Persistencia y Activos"]
         MYSQL[("MySQL / MariaDB<br/>(11 Tablas InnoDB)")]
-        CARDS["cards/en/*.json<br/>(173 Expansiones)"]
+        CARDS["cards/en/*.json<br/>(177 Expansiones)"]
         ASSETS["Assets/<br/>(Icons, Coins, Sleeves,<br/>Decks, Emblems, Battlefields)"]
     end
 
@@ -161,9 +161,9 @@ poketcg/
 │   ├── database.js            # Carga asíncrona de catálogo JSON en cliente
 │   ├── effectEngine.js        # Motor de efectos para partidas locales Vs I.A.
 │   └── gameRules.js           # Reglas auxiliares del tablero
-├── cards/en/                  # 173 archivos JSON con definiciones de cartas por expansión
+├── cards/en/                  # 177 archivos JSON con definiciones de cartas por expansión (20.776 cartas)
 ├── Assets/                    # Imágenes (Battlefields, Coins, Decks, emblems, Icons, Sleeves)
-├── Sets/                      # Imágenes locales de cartas (Base Set, etc.)
+├── Sets/                      # Catálogo maestro Sets/en.json (177 sets) e imágenes locales (Base Set)
 └── Reglas/                    # Reglamentos oficiales de Pokémon TCG en PDF/Markdown
 ```
 

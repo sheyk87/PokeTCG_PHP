@@ -132,7 +132,7 @@ export class CardDatabase {
     if (r.includes('rainbow') || r.includes('hyper rare')) {
       return 'rarity-rainbow';
     }
-    if (r.includes('secret') || r.includes('classic collection') || r.includes('gold') || r.includes('black white')) {
+    if (r.includes('secret') || r.includes('classic collection') || r.includes('gold') || r.includes('black white') || r.includes('futuristic')) {
       return 'rarity-secret';
     }
     if (r.includes('shiny') || r.includes('radiant') || r.includes('amazing') || r.includes('shining')) {
@@ -147,7 +147,7 @@ export class CardDatabase {
     if (r.includes('illustration')) {
       return 'rarity-illustration';
     }
-    if (r.includes('holo') || r.includes('ex') || r.includes('gx') || r.includes('vmax') || r.includes('vstar') || r.includes('lv.x') || r.includes('mega_attack')) {
+    if (r.includes('holo') || r.includes('ex') || r.includes('gx') || r.includes('vmax') || r.includes('vstar') || r.includes('lv.x') || r.includes('mega_attack') || r.includes('pikachu')) {
       return 'rarity-holo';
     }
     if (r.includes('ultra') || r.includes('double rare')) {

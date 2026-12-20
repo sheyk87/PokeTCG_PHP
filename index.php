@@ -307,6 +307,7 @@
           <div class="shop-packs-filter-bar">
             <div class="shop-era-pills" id="shop-era-pills">
               <button type="button" class="shop-era-pill active" data-era="all">🌟 Todas las Colecciones</button>
+              <button type="button" class="shop-era-pill" data-era="me">🧬 Mega Evolución (ME)</button>
               <button type="button" class="shop-era-pill" data-era="sv">🔴 Escarlata y Púrpura (SV)</button>
               <button type="button" class="shop-era-pill" data-era="swsh">⚔️ Espada y Escudo (SwSh)</button>
               <button type="button" class="shop-era-pill" data-era="sm">☀️ Sol y Luna (SM)</button>
@@ -562,9 +563,9 @@
                     de Salud (PS)</label>
                   <div class="slider-container" style="display: flex; flex-direction: column; gap: 6px;">
                     <div style="display: flex; align-items: center; gap: 10px;">
-                      <input type="range" id="filter-ps-max" min="0" max="340" step="10" value="340"
+                      <input type="range" id="filter-ps-max" min="0" max="380" step="10" value="380"
                         style="flex: 1; accent-color: var(--color-secondary);">
-                      <strong id="val-ps-max" style="font-size: 0.85rem; min-width: 90px; text-align: right;">0 a 340
+                      <strong id="val-ps-max" style="font-size: 0.85rem; min-width: 90px; text-align: right;">0 a 380
                         PS</strong>
                     </div>
                   </div>
@@ -863,9 +864,9 @@
                     de Salud (PS)</label>
                   <div class="slider-container" style="display: flex; flex-direction: column; gap: 4px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
-                      <input type="range" id="db-filter-ps-max" min="0" max="340" step="10" value="340"
+                      <input type="range" id="db-filter-ps-max" min="0" max="380" step="10" value="380"
                         style="flex: 1; accent-color: var(--color-secondary);">
-                      <strong id="db-val-ps-max" style="font-size: 0.8rem; min-width: 80px; text-align: right;">0 a 340
+                      <strong id="db-val-ps-max" style="font-size: 0.8rem; min-width: 80px; text-align: right;">0 a 380
                         PS</strong>
                     </div>
                   </div>

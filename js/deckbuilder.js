@@ -33,7 +33,7 @@ export class DeckBuilder {
     this.selectedAttackEnergyTypes = new Set();
     
     // Slider values
-    this.psMax = 340;
+    this.psMax = 380;
     this.retreatMax = 5;
     this.attackMax = 5;
     
@@ -362,6 +362,8 @@ export class DeckBuilder {
       'VMAX': 'VMAX',
       'VSTAR': 'VSTAR',
       'BREAK': 'BREAK',
+      'LEVEL-UP': 'Nivel X (LEVEL-UP)',
+      'LEGEND': 'LEYENDA (LEGEND)',
       'Baby': 'Bebé (Baby)',
       'TAG TEAM': 'Relevo (TAG TEAM)',
       'Item': 'Objeto (Item)',
@@ -432,7 +434,7 @@ export class DeckBuilder {
       }
     };
     
-    resetSlider('db-filter-ps-max', 340, 'db-val-ps-max', 'psMax', ' PS', '0 a ');
+    resetSlider('db-filter-ps-max', 380, 'db-val-ps-max', 'psMax', ' PS', '0 a ');
     resetSlider('db-filter-retreat-max', 5, 'db-val-retreat-max', 'retreatMax', '', '0 a ');
     resetSlider('db-filter-attack-max', 5, 'db-val-attack-max', 'attackMax', '', '0 a ');
     
@@ -737,7 +739,7 @@ export class DeckBuilder {
       
       // 8. PS (HP) match (only relevant for Pokémon unless sliders are at default)
       const isPkmn = card.supertype === 'Pokémon';
-      const psModified = this.psMax < 340;
+      const psModified = this.psMax < 380;
       if (psModified) {
         if (!isPkmn) return false;
         const hp = parseInt(card.hp) || 0;

@@ -190,6 +190,7 @@ export class ShopController {
       const series = (s.series || '').toLowerCase();
       const id = (s.id || '').toLowerCase();
 
+      if (this.currentEra === 'me') return series.includes('mega evolution') || id.startsWith('me');
       if (this.currentEra === 'sv') return series.includes('scarlet') || series.includes('violet') || id.startsWith('sv');
       if (this.currentEra === 'swsh') return series.includes('sword') || series.includes('shield') || id.startsWith('swsh') || id.startsWith('cel');
       if (this.currentEra === 'sm') return series.includes('sun') || series.includes('moon') || id.startsWith('sm');
@@ -632,13 +633,7 @@ export class ShopController {
       }
 
       if (this.singlesRarity !== 'all') {
-        const r = (c.rarity || '').toLowerCase();
-        if (this.singlesRarity === 'common' && (r.includes('uncommon') || r.includes('rare') || r.includes('holo'))) return false;
-        if (this.singlesRarity === 'uncommon' && !r.includes('uncommon')) return false;
-        if (this.singlesRarity === 'rare' && (r.includes('holo') || !r.includes('rare') || r.includes('ultra') || r.includes('secret'))) return false;
-        if (this.singlesRarity === 'holo' && (!r.includes('holo') || r.includes('ultra') || r.includes('secret'))) return false;
-        if (this.singlesRarity === 'ultra' && (!r.includes('ultra') && !r.includes('double') && !r.includes('ex') && !r.includes('v'))) return false;
-        if (this.singlesRarity === 'secret' && (!r.includes('secret') && !r.includes('hyper') && !r.includes('special') && !r.includes('gold'))) return false;
+        if (this.getCardRarityTier(c.rarity) !== this.singlesRarity) return false;
       }
 
       const isOwned = userOwned.has(c.id);
@@ -802,25 +797,37 @@ export class ShopController {
     }
   }
 
+  // Clasificación canónica de rareza sincronizada con api/shop.php
+  getCardRarityTier(rarity) {
+    const r = (rarity || '').toLowerCase().trim();
+    if (
+      r.includes('secret') || r.includes('hyper') || r.includes('special illustration') ||
+      r.includes('illustration rare') || r.includes('crown') || r.includes('gold') ||
+      r.includes('futuristic') || r.includes('black white') || r.includes('mega_attack')
+    ) return 'secret';
+    if (
+      r.includes('ultra') || r.includes('double') || r.includes('ace spec') ||
+      r.includes('radiant') || r.includes('promo')
+    ) return 'ultra';
+    if (
+      r.includes('holo') || r.includes('prism') || r.includes('shiny') ||
+      r.includes('pikachu') || r.includes('amazing') || r.includes('legend') ||
+      r.includes('prime') || r.includes('break') || r.includes('classic collection')
+    ) return 'holo';
+    if (r.includes('rare')) return 'rare';
+    if (r.includes('uncommon')) return 'uncommon';
+    return 'common';
+  }
+
   // Precios según rareza
   getCardPrice(rarity) {
-    const r = (rarity || '').toLowerCase().trim();
-    if (r.includes('secret') || r.includes('hyper') || r.includes('special illustration') || r.includes('illustration rare') || r.includes('crown') || r.includes('gold')) return 1800;
-    if (r.includes('ultra') || r.includes('double') || r.includes('ace spec') || r.includes('radiant') || r.includes('promo')) return 900;
-    if (r.includes('holo') || r.includes('prism') || r.includes('shiny')) return 450;
-    if (r.includes('rare')) return 200;
-    if (r.includes('uncommon')) return 75;
-    return 25;
+    const prices = { secret: 1800, ultra: 900, holo: 450, rare: 200, uncommon: 75, common: 25 };
+    return prices[this.getCardRarityTier(rarity)] || 25;
   }
 
   getRarityColor(rarity) {
-    const r = (rarity || '').toLowerCase().trim();
-    if (r.includes('secret') || r.includes('gold') || r.includes('hyper')) return '#ffd700';
-    if (r.includes('ultra') || r.includes('double')) return '#ff3b30';
-    if (r.includes('holo')) return '#00c7ff';
-    if (r.includes('rare')) return '#af52de';
-    if (r.includes('uncommon')) return '#34c759';
-    return '#8e8e93';
+    const colors = { secret: '#ffd700', ultra: '#ff3b30', holo: '#00c7ff', rare: '#af52de', uncommon: '#34c759', common: '#8e8e93' };
+    return colors[this.getCardRarityTier(rarity)] || '#8e8e93';
   }
 
   // Efectos de sonido sintéticos/web audio para una experiencia emocionante
@@ -876,8 +883,8 @@ export class ShopController {
   }
 
   playCardRevealSound(card) {
-    const r = (card.rarity || '').toLowerCase();
-    if (r.includes('secret') || r.includes('ultra') || r.includes('holo')) {
+    const tier = this.getCardRarityTier(card.rarity);
+    if (tier === 'secret' || tier === 'ultra' || tier === 'holo') {
       this.playFanfareSound();
     } else {
       this.playCardFlipSound();

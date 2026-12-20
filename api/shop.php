@@ -12,46 +12,77 @@ $reqUri = $_SERVER['REQUEST_URI'];
 $method = $_SERVER['REQUEST_METHOD'];
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';
 
-// Helper para calcular precio de carta según rareza
-function get_card_single_price($rarity) {
+// Helper unificado para clasificar rareza en niveles canónicos de economía y sobres
+function get_card_rarity_tier($rarity) {
     $r = strtolower(trim((string)$rarity));
-    if (strpos($r, 'secret') !== false || strpos($r, 'hyper') !== false || strpos($r, 'special illustration') !== false || strpos($r, 'illustration rare') !== false || strpos($r, 'crown') !== false || strpos($r, 'gold') !== false) {
-        return 1800;
+    if (
+        strpos($r, 'secret') !== false ||
+        strpos($r, 'hyper') !== false ||
+        strpos($r, 'special illustration') !== false ||
+        strpos($r, 'illustration rare') !== false ||
+        strpos($r, 'crown') !== false ||
+        strpos($r, 'gold') !== false ||
+        strpos($r, 'futuristic') !== false ||
+        strpos($r, 'black white') !== false ||
+        strpos($r, 'mega_attack') !== false
+    ) {
+        return 'secret';
     }
-    if (strpos($r, 'ultra') !== false || strpos($r, 'double') !== false || strpos($r, 'ace spec') !== false || strpos($r, 'radiant') !== false || strpos($r, 'promo') !== false) {
-        return 900;
+    if (
+        strpos($r, 'ultra') !== false ||
+        strpos($r, 'double') !== false ||
+        strpos($r, 'ace spec') !== false ||
+        strpos($r, 'radiant') !== false ||
+        strpos($r, 'promo') !== false
+    ) {
+        return 'ultra_rare';
     }
-    if (strpos($r, 'holo') !== false || strpos($r, 'prism') !== false || strpos($r, 'shiny') !== false) {
-        return 450;
+    if (
+        strpos($r, 'holo') !== false ||
+        strpos($r, 'prism') !== false ||
+        strpos($r, 'shiny') !== false ||
+        strpos($r, 'pikachu') !== false ||
+        strpos($r, 'amazing') !== false ||
+        strpos($r, 'legend') !== false ||
+        strpos($r, 'prime') !== false ||
+        strpos($r, 'break') !== false ||
+        strpos($r, 'classic collection') !== false
+    ) {
+        return 'rare_holo';
     }
     if (strpos($r, 'rare') !== false) {
-        return 200;
+        return 'rare';
     }
     if (strpos($r, 'uncommon') !== false) {
-        return 75;
+        return 'uncommon';
     }
-    return 25; // Common por defecto
+    return 'common';
+}
+
+// Helper para calcular precio de carta según rareza
+function get_card_single_price($rarity) {
+    static $prices = [
+        'secret' => 1800,
+        'ultra_rare' => 900,
+        'rare_holo' => 450,
+        'rare' => 200,
+        'uncommon' => 75,
+        'common' => 25
+    ];
+    return $prices[get_card_rarity_tier($rarity)] ?? 25;
 }
 
 // Helper para calcular reembolso de PokeCoins al reciclar una carta repetida (Economía equilibrada: ~30-35% de retorno)
 function get_card_duplicate_refund($rarity) {
-    $r = strtolower(trim((string)$rarity));
-    if (strpos($r, 'secret') !== false || strpos($r, 'hyper') !== false || strpos($r, 'special illustration') !== false || strpos($r, 'illustration rare') !== false || strpos($r, 'crown') !== false || strpos($r, 'gold') !== false) {
-        return 100;
-    }
-    if (strpos($r, 'ultra') !== false || strpos($r, 'double') !== false || strpos($r, 'ace spec') !== false || strpos($r, 'radiant') !== false || strpos($r, 'promo') !== false) {
-        return 50;
-    }
-    if (strpos($r, 'holo') !== false || strpos($r, 'prism') !== false || strpos($r, 'shiny') !== false) {
-        return 25;
-    }
-    if (strpos($r, 'rare') !== false) {
-        return 10;
-    }
-    if (strpos($r, 'uncommon') !== false) {
-        return 3;
-    }
-    return 1; // Common por defecto (1 moneda de reciclaje)
+    static $refunds = [
+        'secret' => 100,
+        'ultra_rare' => 50,
+        'rare_holo' => 25,
+        'rare' => 10,
+        'uncommon' => 3,
+        'common' => 1
+    ];
+    return $refunds[get_card_rarity_tier($rarity)] ?? 1;
 }
 
 // Helper para clasificar cartas por rareza para la apertura de sobres
@@ -66,20 +97,8 @@ function categorize_set_cards($setCards) {
     ];
 
     foreach ($setCards as $c) {
-        $r = strtolower(trim((string)($c['rarity'] ?? '')));
-        if (strpos($r, 'secret') !== false || strpos($r, 'hyper') !== false || strpos($r, 'special illustration') !== false || strpos($r, 'illustration rare') !== false || strpos($r, 'crown') !== false || strpos($r, 'gold') !== false) {
-            $buckets['secret'][] = $c;
-        } elseif (strpos($r, 'ultra') !== false || strpos($r, 'double') !== false || strpos($r, 'ace spec') !== false || strpos($r, 'radiant') !== false) {
-            $buckets['ultra_rare'][] = $c;
-        } elseif (strpos($r, 'holo') !== false || strpos($r, 'prism') !== false || strpos($r, 'shiny') !== false) {
-            $buckets['rare_holo'][] = $c;
-        } elseif (strpos($r, 'rare') !== false) {
-            $buckets['rare'][] = $c;
-        } elseif (strpos($r, 'uncommon') !== false) {
-            $buckets['uncommon'][] = $c;
-        } else {
-            $buckets['common'][] = $c;
-        }
+        $tier = get_card_rarity_tier($c['rarity'] ?? '');
+        $buckets[$tier][] = $c;
     }
 
     return $buckets;

@@ -29,7 +29,7 @@ export class Encyclopedia {
     this.selectedAttackEnergyTypes = new Set();
     
     // Slider values
-    this.psMax = 340;
+    this.psMax = 380;
     this.retreatMax = 5;
     this.attackMax = 5;
     
@@ -307,6 +307,8 @@ export class Encyclopedia {
       'VMAX': 'VMAX',
       'VSTAR': 'VSTAR',
       'BREAK': 'BREAK',
+      'LEVEL-UP': 'Nivel X (LEVEL-UP)',
+      'LEGEND': 'LEYENDA (LEGEND)',
       'Baby': 'Bebé (Baby)',
       'TAG TEAM': 'Relevo (TAG TEAM)',
       'Item': 'Objeto (Item)',
@@ -377,7 +379,7 @@ export class Encyclopedia {
       }
     };
     
-    resetSlider('filter-ps-max', 340, 'val-ps-max', 'psMax', ' PS', '0 a ');
+    resetSlider('filter-ps-max', 380, 'val-ps-max', 'psMax', ' PS', '0 a ');
     resetSlider('filter-retreat-max', 5, 'val-retreat-max', 'retreatMax', '', '0 a ');
     resetSlider('filter-attack-max', 5, 'val-attack-max', 'attackMax', '', '0 a ');
     
@@ -558,7 +560,7 @@ export class Encyclopedia {
       this.selectedSubtypes.size > 0 || 
       this.selectedRarities.size > 0 || 
       this.selectedExpansions.size > 0 || 
-      this.psMax < 340 || 
+      this.psMax < 380 || 
       this.retreatMax < 5 || 
       this.attackMax < 5 || 
       this.selectedWeaknessTypes.size > 0 || 
@@ -641,7 +643,7 @@ export class Encyclopedia {
       
       // 8. PS (HP) match (only relevant for Pokémon unless sliders are at default)
       const isPkmn = card.supertype === 'Pokémon';
-      const psModified = this.psMax < 340;
+      const psModified = this.psMax < 380;
       if (psModified) {
         if (!isPkmn) return false;
         const hp = parseInt(card.hp) || 0;
