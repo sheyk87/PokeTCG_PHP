@@ -1,0 +1,89 @@
+# Reglas de Reescritura para Enrutamiento de API REST en Apache (Compatible con Hosting y Local)
+
+# Cabeceras de seguridad HTTP (OWASP) sin restringir Access-Control-Allow-Origin
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+</IfModule>
+
+# Bloquear acceso directo a archivos sensibles
+<FilesMatch "^(config\.php|config-copy\.php|config\.example\.php|schema\.sql|reset_db\.sql|\.env.*|\.gitignore)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pasar cabecera de Autorización en Apache FastCGI / PHP-FPM / Hosting Compartido (InfinityFree, cPanel, etc.)
+    SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+    # 1. Rutas de Autenticación
+    RewriteRule ^api/auth/google$ api/auth.php [L,QSA]
+    RewriteRule ^api/auth/mock$ api/auth.php [L,QSA]
+    RewriteRule ^api/auth/session$ api/auth.php [L,QSA]
+    RewriteRule ^api/auth/config$ api/auth.php [L,QSA]
+
+    # 2. Rutas de Mazos
+    RewriteRule ^api/decks$ api/decks.php [L,QSA]
+    RewriteRule ^api/decks/save$ api/decks.php [L,QSA]
+    RewriteRule ^api/decks/delete$ api/decks.php [L,QSA]
+
+    # 3. Rutas de Perfil y Emblemas
+    RewriteRule ^api/user/profile$ api/user.php [L,QSA]
+    RewriteRule ^api/user/profile/update$ api/user.php [L,QSA]
+    RewriteRule ^api/user/update-avatar$ api/user.php [L,QSA]
+    RewriteRule ^api/user/emblems$ api/user.php [L,QSA]
+    RewriteRule ^api/user/public-profile$ api/user.php [L,QSA]
+
+    # 4. Rutas de Leaderboard y Competitivo
+    RewriteRule ^api/leaderboard$ api/leaderboard.php [L,QSA]
+    RewriteRule ^api/ranked/leaderboard$ api/leaderboard.php [L,QSA]
+    RewriteRule ^api/ranked/stats$ api/leaderboard.php [L,QSA]
+
+    # 5. Rutas de Historial
+    RewriteRule ^api/history$ api/history.php [L,QSA]
+
+    # 6. Rutas de Estado y Batallas Recientes
+    RewriteRule ^api/server-status$ api/server_status.php [L,QSA]
+    RewriteRule ^api/recent-battles$ api/server_status.php [L,QSA]
+
+    # 7. Rutas de Cosméticos y Escenarios
+    RewriteRule ^api/profile/icons$ api/cosmetics.php [L,QSA]
+    RewriteRule ^api/coins$ api/cosmetics.php [L,QSA]
+    RewriteRule ^api/sleeves$ api/cosmetics.php [L,QSA]
+    RewriteRule ^api/battlefields$ api/cosmetics.php [L,QSA]
+    RewriteRule ^api/save-positions$ api/cosmetics.php [L,QSA]
+
+    # 8. Rutas de Administración y Moderación
+    RewriteRule ^api/admin/users$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/ban$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/delete$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/role$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/economy$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/history$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/update-stats$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/update-cosmetics$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/update-emblem$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/batch-emblems$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/collection$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/user/update-cards$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/mock/update-stats$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/mock/update-cosmetics$ api/admin.php [L,QSA]
+    RewriteRule ^api/admin/mock/update-emblem$ api/admin.php [L,QSA]
+
+    # 9. Rutas de Tienda y Colección
+    RewriteRule ^api/shop/collection$ api/shop.php?action=collection [L,QSA]
+    RewriteRule ^api/shop/buy-pack$ api/shop.php?action=buy_pack [L,QSA]
+    RewriteRule ^api/shop/buy-single$ api/shop.php?action=buy_single [L,QSA]
+</IfModule>

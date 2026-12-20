@@ -1,0 +1,18 @@
+# Credenciales y configuración sensible
+config.php
+config-copy.php
+.env
+.env.*
+
+# Logs, caché y archivos temporales
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Notas locales y editores
+ToDo.txt
+.vscode/
+.idea/
