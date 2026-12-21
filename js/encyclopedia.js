@@ -790,6 +790,31 @@ export class Encyclopedia {
     }
 
     this.modalName.textContent = card.name;
+
+    // Botón manual de grito (🔊) y reproducción automática según sección en Configuración
+    const cryBtn = document.getElementById('btn-zoom-play-cry');
+    if (cryBtn) {
+      const hasCry = card.supertype === 'Pokémon' && window.cryManager && window.cryManager.resolveCardCries(card).length > 0;
+      if (hasCry) {
+        cryBtn.style.display = 'inline-flex';
+        cryBtn.onclick = () => {
+          cryBtn.classList.add('is-playing');
+          setTimeout(() => cryBtn.classList.remove('is-playing'), 450);
+          window.cryManager.playForCard(card, 'manual');
+        };
+      } else {
+        cryBtn.style.display = 'none';
+        cryBtn.onclick = null;
+      }
+    }
+
+    if (card.supertype === 'Pokémon' && window.cryManager) {
+      if (context === 'encyclopedia') {
+        window.cryManager.playForCard(card, 'encyclopedia');
+      } else if (context === 'deckbuilder') {
+        window.cryManager.playForCard(card, 'deckbuilderInspect');
+      }
+    }
     
     // Meta tags
     this.modalMeta.innerHTML = '';

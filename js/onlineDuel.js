@@ -1488,6 +1488,7 @@ export class OnlineDuel extends Duel {
           atkBtn.className = 'sandbox-btn';
           atkBtn.textContent = `Atacar: ${atk.name}`;
           atkBtn.addEventListener('click', () => {
+            window.cryManager?.playForCard(pkmn.card, 'combatAttack');
             const extraDmgText = atk.damage ? ` (causa ${atk.damage} de daño)` : '';
             this.sendChatMessage(`Declara Ataque [${atk.name}]${extraDmgText}: ${atk.text}`);
           });
@@ -1808,6 +1809,7 @@ export class OnlineDuel extends Duel {
           if (this.opponent.hand.length > 0) this.opponent.hand.pop();
           this.addLog('opponent', `${this.opponentName} colocó a ${originalCard.name} como su Pokémon Activo.`);
         }
+        window.cryManager?.playForCard(originalCard, 'combatEntry');
         this.updateBoardUI();
         break;
       }
@@ -1839,6 +1841,7 @@ export class OnlineDuel extends Duel {
           if (this.opponent.hand.length > 0) this.opponent.hand.pop();
           this.addLog('opponent', `${this.opponentName} colocó a ${originalCard.name} en la Banca.`);
         }
+        window.cryManager?.playForCard(originalCard, 'combatEntry');
         this.updateBoardUI();
         break;
       }
@@ -1897,6 +1900,7 @@ export class OnlineDuel extends Duel {
           }
         }
         this.playSound('attach');
+        window.cryManager?.playForCard(evolutionCard, 'combatEntry');
         this.updateBoardUI();
         break;
       }
@@ -1985,6 +1989,7 @@ export class OnlineDuel extends Duel {
             target.active.specialCondition = null;
             oldAct.specialCondition = null;
             this.addLog(isLocal ? 'player' : 'opponent', `Retiró a ${oldAct.card.name} y promovió a ${newAct.card.name} usando Cambio.`);
+            window.cryManager?.playForCard(newAct.card, 'combatRetreat');
           }
         } else if (effect === 'GUST_OF_WIND') {
           const { benchIndex } = details;
@@ -1997,6 +2002,7 @@ export class OnlineDuel extends Duel {
             target.active.specialCondition = null;
             oldAct.specialCondition = null;
             this.addLog(isLocal ? 'player' : 'opponent', `Obligó a cambiar el Pokémon Activo a ${newAct.card.name} usando Ráfaga de Viento.`);
+            window.cryManager?.playForCard(newAct.card, 'combatRetreat');
           }
         } else if (effect === 'ENERGY_REMOVAL') {
           const target = isLocal ? this.opponent : this.player;
@@ -2144,6 +2150,7 @@ export class OnlineDuel extends Duel {
         }
 
         if (pkmn) {
+          window.cryManager?.playForCard(pkmn.card, 'combatKO', { ko: true });
           this.addLog(isLocal ? 'player' : 'opponent', `¡${pkmn.card.name} fue debilitado!`);
           if (!isLocal) {
             this.addLog('system', '¡Has debilitado a un Pokémon rival! Elige una de tus cartas de Premio para llevarla a tu mano.');
@@ -2331,6 +2338,9 @@ export class OnlineDuel extends Duel {
         }
 
         this.addLog(isLocal ? 'player' : 'opponent', `${isLocal ? 'Tú' : this.opponentName} promovió a ${newActive.card.name} al puesto Activo.`);
+        if (newActive?.card) {
+          window.cryManager?.playForCard(newActive.card, 'combatRetreat');
+        }
         this.phase = 'active';
         this.updateBoardUI();
         break;
@@ -2355,6 +2365,9 @@ export class OnlineDuel extends Duel {
           pkmn.specialCondition = null;
 
           this.addLog(isLocal ? 'player' : 'opponent', `${isLocal ? 'Retiraste' : `${this.opponentName} retiró`} a ${pkmn.card.name} descartando ${retreatCost} energías.`);
+          if (newActive?.card) {
+            window.cryManager?.playForCard(newActive.card, 'combatRetreat');
+          }
         }
         this.updateBoardUI();
         break;
@@ -2509,6 +2522,19 @@ export class OnlineDuel extends Duel {
 
         this.addLog('system', `${senderName} movió ${cardName} desde ${fromLabel[fromZone] || fromZone} hacia ${toLabel[targetZone] || targetZone}.`);
 
+        if (cardObj?.card && cardObj.card.supertype === 'Pokémon' && window.cryManager) {
+          if (targetZone === 'active' && fromZone === 'bench') {
+            window.cryManager.playForCard(cardObj.card, 'combatRetreat');
+          } else if (targetZone === 'active' || targetZone === 'bench') {
+            window.cryManager.playForCard(cardObj.card, 'combatEntry');
+          } else if (targetZone === 'discard' && (fromZone === 'active' || fromZone === 'bench')) {
+            const hp = parseInt(cardObj.card.hp, 10) || 0;
+            if (hp > 0 && (cardObj.damage || 0) >= hp) {
+              window.cryManager.playForCard(cardObj.card, 'combatKO', { ko: true });
+            }
+          }
+        }
+
         this.updateBoardUI();
         this.renderActionPanel();
         break;
@@ -2607,6 +2633,9 @@ export class OnlineDuel extends Duel {
         }
 
         this.playSound('attach');
+        if (evolutionCard) {
+          window.cryManager?.playForCard(evolutionCard, 'combatEntry');
+        }
         this.updateBoardUI();
         this.renderActionPanel();
         break;

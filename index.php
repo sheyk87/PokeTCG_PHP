@@ -2120,7 +2120,12 @@
           <img id="zoom-card-img" src="" alt="Card Image">
         </div>
         <div class="card-zoom-info scrollable-list">
-          <h2 id="zoom-card-name">Nombre de Carta</h2>
+          <div class="zoom-card-header-row">
+            <h2 id="zoom-card-name">Nombre de Carta</h2>
+            <button type="button" id="btn-zoom-play-cry" class="zoom-cry-btn" title="Reproducir grito del Pokémon" style="display: none;">
+              <span>🔊</span> <span class="zoom-cry-btn-label">Grito</span>
+            </button>
+          </div>
           <div id="zoom-card-meta" class="zoom-meta-tags">
             <!-- Tags: Supertype, Subtype, Types, HP, Stage, Level -->
           </div>
@@ -2731,7 +2736,230 @@
           </div>
         </div>
 
-        <!-- Section 2: Opciones de Tablero y Rendimiento -->
+        <!-- Section 2: Gritos de Pokémon (Cries) -->
+        <div class="settings-card-group" style="padding-top: 15px; border-top: 1px solid var(--color-border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div>
+              <h3 style="margin: 0; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 8px;">
+                <span>🔊</span> Gritos de Pokémon (Cries)
+              </h3>
+              <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: var(--color-text-muted);">
+                Reproduce los gritos oficiales de cada Pokémon (1–1025 y formas alternas Mega/Regionales) al jugar, atacar, retirarse, debilitarse o explorar cartas.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Presets Bar -->
+          <div class="settings-presets-bar" style="display: flex; gap: 10px; margin-bottom: 12px;">
+            <button id="btn-preset-cries-all" class="settings-preset-btn active" type="button">
+              <span>🔊</span> Activar en Todo
+            </button>
+            <button id="btn-preset-cries-none" class="settings-preset-btn" type="button">
+              <span>🔇</span> Silenciar Todo (Ninguno)
+            </button>
+          </div>
+
+          <!-- Volume Control Row -->
+          <div class="settings-row-item" style="margin-bottom: 10px;">
+            <div class="settings-item-info">
+              <div class="settings-item-title">
+                <span class="settings-icon">🎚️</span> Volumen de Gritos
+              </div>
+              <div class="settings-item-desc">Ajusta el volumen general de los gritos Pokémon en toda la aplicación.</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 170px;">
+              <input type="range" id="range-cry-volume" min="0" max="100" step="5" value="60" style="flex: 1; accent-color: var(--color-primary); cursor: pointer;">
+              <strong id="val-cry-volume" style="font-size: 0.85rem; min-width: 38px; text-align: right; color: var(--color-primary);">60%</strong>
+            </div>
+          </div>
+
+          <!-- Granular Toggles List -->
+          <div class="settings-toggles-list" style="display: flex; flex-direction: column; gap: 10px;">
+
+            <!-- Combat Group (Master + Sub-toggles) -->
+            <div class="settings-group-card">
+              <div class="settings-row-item">
+                <div class="settings-item-info">
+                  <div class="settings-item-title">
+                    <span class="settings-icon">⚔️</span> Combate y Tablero de Duelo (General)
+                  </div>
+                  <div class="settings-item-desc">Activa o desactiva todos los gritos en combates Vs I.A. y Online, o personaliza cada evento abajo.</div>
+                </div>
+                <label class="settings-switch">
+                  <input type="checkbox" id="toggle-cry-combat" checked>
+                  <span class="settings-slider"></span>
+                </label>
+              </div>
+              <div id="cry-combat-subtoggles" class="settings-subtoggles-group">
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">🟢 Entrada a Juego (Activo / Banca) y Evolución</div>
+                    <div class="settings-item-desc">Suena al colocar un Pokémon en Activo o Banca y al evolucionarlo.</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-combat-entry" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">💥 Al Atacar</div>
+                    <div class="settings-item-desc">Suena cuando un Pokémon ejecuta un ataque en combate.</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-combat-attack" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">🔄 Al Retirarse / Promover al Activo</div>
+                    <div class="settings-item-desc">Suena el Pokémon que ingresa al puesto Activo en retiradas, cambios o promociones.</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-combat-retreat" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">💀 Al Quedar K.O. (Debilitado)</div>
+                    <div class="settings-item-desc">Reproduce el grito con tono más grave y lento cuando un Pokémon cae debilitado.</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-combat-ko" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Encyclopedia Toggle -->
+            <div class="settings-row-item">
+              <div class="settings-item-info">
+                <div class="settings-item-title">
+                  <span class="settings-icon">📖</span> Enciclopedia de Cartas
+                </div>
+                <div class="settings-item-desc">Reproduce el grito automáticamente al abrir el detalle de una carta Pokémon en la Enciclopedia.</div>
+              </div>
+              <label class="settings-switch">
+                <input type="checkbox" id="toggle-cry-encyclopedia" checked>
+                <span class="settings-slider"></span>
+              </label>
+            </div>
+
+            <!-- Deck Builder Group (Master + Sub-toggles) -->
+            <div class="settings-group-card">
+              <div class="settings-row-item">
+                <div class="settings-item-info">
+                  <div class="settings-item-title">
+                    <span class="settings-icon">🎴</span> Editor de Mazos (Deck Builder)
+                  </div>
+                  <div class="settings-item-desc">Controla los gritos al inspeccionar cartas y al agregar Pokémon a tus mazos.</div>
+                </div>
+                <label class="settings-switch">
+                  <input type="checkbox" id="toggle-cry-deckbuilder" checked>
+                  <span class="settings-slider"></span>
+                </label>
+              </div>
+              <div id="cry-deckbuilder-subtoggles" class="settings-subtoggles-group">
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">🔍 Al Abrir Detalle de Carta</div>
+                    <div class="settings-item-desc">Suena al hacer clic derecho / inspeccionar un Pokémon en el editor.</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-deckbuilder-inspect" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">➕ Al Agregar Pokémon al Mazo</div>
+                    <div class="settings-item-desc">Suena al añadir una carta Pokémon al mazo (con protección anti-spam en clics rápidos).</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-deckbuilder-add" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shop Group (Master + Sub-toggles) -->
+            <div class="settings-group-card">
+              <div class="settings-row-item">
+                <div class="settings-item-info">
+                  <div class="settings-item-title">
+                    <span class="settings-icon">🛒</span> Tienda Pokémon y Apertura de Sobres
+                  </div>
+                  <div class="settings-item-desc">Controla los gritos al abrir sobres (cartas nuevas o raras) y al adquirir Singles.</div>
+                </div>
+                <label class="settings-switch">
+                  <input type="checkbox" id="toggle-cry-shop" checked>
+                  <span class="settings-slider"></span>
+                </label>
+              </div>
+              <div id="cry-shop-subtoggles" class="settings-subtoggles-group">
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">📦 Apertura de Sobres (Nuevas / Raras)</div>
+                    <div class="settings-item-desc">Suena al voltear un Pokémon nuevo en tu colección o de rareza Rara o superior.</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-shop-pack" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+                <div class="settings-subrow-item">
+                  <div class="settings-item-info">
+                    <div class="settings-subitem-title">🪙 Compra de Carta Individual (Single)</div>
+                    <div class="settings-item-desc">Suena al comprar y desbloquear un Pokémon desde el mercado de Singles.</div>
+                  </div>
+                  <label class="settings-switch compact">
+                    <input type="checkbox" id="toggle-cry-shop-single" checked>
+                    <span class="settings-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Interactive Live Cry Preview Box -->
+          <div class="settings-live-preview-box" style="margin-top: 15px; padding: 14px; background: rgba(0,0,0,0.25); border: 1px solid var(--color-border); border-radius: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-primary);">🔊 Previsualización en Vivo de Gritos:</span>
+              <span id="preview-cry-status-badge" class="preview-badge active">🔊 Gritos Activos (60%)</span>
+            </div>
+
+            <div style="display: flex; gap: 16px; align-items: center;">
+              <!-- Mini interactive cry demo card -->
+              <div id="settings-cry-preview-card-container" class="settings-preview-card-container" title="Haz clic para volver a reproducir el grito">
+                <div id="settings-cry-preview-card" class="settings-sample-card settings-cry-sample-card">
+                  <img id="settings-cry-preview-img" src="Sets/Base/pikachu-base-set-bs-58.jpg" alt="Cry Sample Card" onerror="this.onerror=null; this.src='https://images.pokemontcg.io/base1/58.png';">
+                  <div class="cry-preview-play-hint">🔊</div>
+                </div>
+              </div>
+
+              <!-- Example Cry pills -->
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 8px;">
+                <div id="settings-cry-preview-caption" style="font-size: 0.75rem; color: var(--color-text-muted);">Haz clic en un ejemplo para probar el grito y el volumen actual:</div>
+                <div class="settings-cry-pills" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <button type="button" class="rarity-pill cry-pill active" data-cry-id="25" data-cry-fallback="25" data-cry-label="Pikachu (#25)" data-img="Sets/Base/pikachu-base-set-bs-58.jpg" data-fallback="https://images.pokemontcg.io/base1/58.png">⚡ Pikachu (#25)</button>
+                  <button type="button" class="rarity-pill cry-pill" data-cry-id="6" data-cry-fallback="6" data-cry-label="Charizard (#6)" data-img="Sets/Base/charizard-base-set-bs-4.jpg" data-fallback="https://images.pokemontcg.io/base1/4.png">🔥 Charizard (#6)</button>
+                  <button type="button" class="rarity-pill cry-pill" data-cry-id="10034" data-cry-fallback="6" data-cry-label="Mega Charizard X (#10034)" data-img="https://images.pokemontcg.io/me2/13.png" data-fallback="Sets/Base/charizard-base-set-bs-4.jpg">🧬 Mega Charizard X</button>
+                  <button type="button" class="rarity-pill cry-pill" data-cry-id="150" data-cry-fallback="150" data-cry-label="Mewtwo (#150)" data-img="Sets/Base/mewtwo-base-set-bs-10.jpg" data-fallback="https://images.pokemontcg.io/base1/10.png">👁️ Mewtwo (#150)</button>
+                  <button type="button" class="rarity-pill cry-pill" data-cry-id="384" data-cry-fallback="384" data-cry-label="Rayquaza (#384)" data-img="https://images.pokemontcg.io/swsh7/110.png" data-fallback="https://images.pokemontcg.io/base1/6.png">🐉 Rayquaza (#384)</button>
+                  <button type="button" class="rarity-pill cry-pill" data-cry-id="10103" data-cry-fallback="37" data-cry-label="Alolan Vulpix (#10103)" data-img="https://images.pokemontcg.io/sm2/21.png" data-fallback="Sets/Base/vulpix-base-set-bs-68.jpg">❄️ Alolan Vulpix</button>
+                  <button type="button" class="rarity-pill cry-pill" data-cry-id="6" data-cry-fallback="6" data-cry-ko="true" data-cry-label="Charizard — Efecto K.O. (Debilitado)" data-img="Sets/Base/charizard-base-set-bs-4.jpg" data-fallback="https://images.pokemontcg.io/base1/4.png">💀 Efecto K.O.</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Opciones de Tablero y Rendimiento -->
         <div class="settings-card-group" style="padding-top: 15px; border-top: 1px solid var(--color-border);">
           <h3 style="margin: 0 0 10px 0; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 8px;">
             <span>🎮</span> Opciones de Partida y Rendimiento

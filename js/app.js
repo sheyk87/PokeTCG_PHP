@@ -7,6 +7,7 @@ import { Duel } from './duel.js';
 import { BattlefieldEditor } from './battlefieldEditor.js';
 import { OnlineDuel } from './onlineDuel.js';
 import { ShopController } from './shop.js';
+import { CryManager } from './cryManager.js';
 
 // Define custom alert/confirm modals globally
 window.customAlert = function(title, message) {
@@ -102,10 +103,26 @@ class SettingsManager {
         combat: true,
         shop: true
       },
+      cries: {
+        volume: 0.6,
+        combat: true,
+        combatEntry: true,
+        combatAttack: true,
+        combatRetreat: true,
+        combatKO: true,
+        encyclopedia: true,
+        deckbuilder: true,
+        deckbuilderInspect: true,
+        deckbuilderAdd: true,
+        shop: true,
+        shopPack: true,
+        shopSingle: true
+      },
       battleAnimations: true,
       boardTheme: 'modern'
     };
     this.selectedPreviewRarity = 'rarity-holo';
+    this.selectedCryPreview = { id: 25, fallbackId: 25, ko: false, label: 'Pikachu (#25)' };
     this.toastTimeout = null;
     this.loadSettings();
   }
@@ -121,6 +138,24 @@ class SettingsManager {
             this.settings.rarity.deckbuilder = parsed.rarity.deckbuilder !== false;
             this.settings.rarity.combat = parsed.rarity.combat !== false;
             this.settings.rarity.shop = parsed.rarity.shop !== false;
+          }
+          if (parsed.cries && typeof parsed.cries === 'object') {
+            const c = parsed.cries;
+            if (typeof c.volume === 'number' && Number.isFinite(c.volume)) {
+              this.settings.cries.volume = Math.max(0, Math.min(1, c.volume));
+            }
+            this.settings.cries.combat = c.combat !== false;
+            this.settings.cries.combatEntry = c.combatEntry !== false;
+            this.settings.cries.combatAttack = c.combatAttack !== false;
+            this.settings.cries.combatRetreat = c.combatRetreat !== false;
+            this.settings.cries.combatKO = c.combatKO !== false;
+            this.settings.cries.encyclopedia = c.encyclopedia !== false;
+            this.settings.cries.deckbuilder = c.deckbuilder !== false;
+            this.settings.cries.deckbuilderInspect = c.deckbuilderInspect !== false;
+            this.settings.cries.deckbuilderAdd = c.deckbuilderAdd !== false;
+            this.settings.cries.shop = c.shop !== false;
+            this.settings.cries.shopPack = c.shopPack !== false;
+            this.settings.cries.shopSingle = c.shopSingle !== false;
           }
           if (typeof parsed.battleAnimations === 'boolean') {
             this.settings.battleAnimations = parsed.battleAnimations;
@@ -165,6 +200,52 @@ class SettingsManager {
     return true;
   }
 
+  getCryVolume() {
+    return typeof this.settings.cries?.volume === 'number' ? this.settings.cries.volume : 0.6;
+  }
+
+  isCryEnabled(triggerKey) {
+    const c = this.settings.cries;
+    if (!c || this.getCryVolume() <= 0) return false;
+    switch (triggerKey) {
+      case 'combat': return !!c.combat;
+      case 'combatEntry': return !!c.combat && !!c.combatEntry;
+      case 'combatAttack': return !!c.combat && !!c.combatAttack;
+      case 'combatRetreat': return !!c.combat && !!c.combatRetreat;
+      case 'combatKO': return !!c.combat && !!c.combatKO;
+      case 'encyclopedia': return !!c.encyclopedia;
+      case 'deckbuilder': return !!c.deckbuilder;
+      case 'deckbuilderInspect': return !!c.deckbuilder && !!c.deckbuilderInspect;
+      case 'deckbuilderAdd': return !!c.deckbuilder && !!c.deckbuilderAdd;
+      case 'shop': return !!c.shop;
+      case 'shopPack': return !!c.shop && !!c.shopPack;
+      case 'shopSingle': return !!c.shop && !!c.shopSingle;
+      default: return true;
+    }
+  }
+
+  setCriesPreset(preset) {
+    const enable = (preset === 'all');
+    const c = this.settings.cries;
+    c.combat = enable;
+    c.combatEntry = enable;
+    c.combatAttack = enable;
+    c.combatRetreat = enable;
+    c.combatKO = enable;
+    c.encyclopedia = enable;
+    c.deckbuilder = enable;
+    c.deckbuilderInspect = enable;
+    c.deckbuilderAdd = enable;
+    c.shop = enable;
+    c.shopPack = enable;
+    c.shopSingle = enable;
+    if (enable && c.volume <= 0) {
+      c.volume = 0.6;
+    }
+    this.syncModalInputs();
+    this.applySettings(true);
+  }
+
   applySettings(notify = true) {
     const r = this.settings.rarity;
     document.body.classList.toggle('foil-disabled-encyclopedia', !r.encyclopedia);
@@ -182,6 +263,7 @@ class SettingsManager {
     }
 
     this.updatePreviewCard();
+    this.updateCryPreviewUI();
     this.saveSettings();
 
     if (notify) {
@@ -229,7 +311,98 @@ class SettingsManager {
     if (btnAll) btnAll.classList.toggle('active', allOn);
     if (btnNone) btnNone.classList.toggle('active', allOff);
 
+    // Sync Cries controls
+    const c = this.settings.cries;
+    const setChk = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.checked = !!val;
+    };
+    setChk('toggle-cry-combat', c.combat);
+    setChk('toggle-cry-combat-entry', c.combatEntry);
+    setChk('toggle-cry-combat-attack', c.combatAttack);
+    setChk('toggle-cry-combat-retreat', c.combatRetreat);
+    setChk('toggle-cry-combat-ko', c.combatKO);
+    setChk('toggle-cry-encyclopedia', c.encyclopedia);
+    setChk('toggle-cry-deckbuilder', c.deckbuilder);
+    setChk('toggle-cry-deckbuilder-inspect', c.deckbuilderInspect);
+    setChk('toggle-cry-deckbuilder-add', c.deckbuilderAdd);
+    setChk('toggle-cry-shop', c.shop);
+    setChk('toggle-cry-shop-pack', c.shopPack);
+    setChk('toggle-cry-shop-single', c.shopSingle);
+
+    document.getElementById('cry-combat-subtoggles')?.classList.toggle('is-disabled', !c.combat);
+    document.getElementById('cry-deckbuilder-subtoggles')?.classList.toggle('is-disabled', !c.deckbuilder);
+    document.getElementById('cry-shop-subtoggles')?.classList.toggle('is-disabled', !c.shop);
+
+    const volPct = Math.round(this.getCryVolume() * 100);
+    const volRange = document.getElementById('range-cry-volume');
+    const volVal = document.getElementById('val-cry-volume');
+    if (volRange) volRange.value = String(volPct);
+    if (volVal) volVal.textContent = `${volPct}%`;
+
+    const criesAllOn = c.combat && c.combatEntry && c.combatAttack && c.combatRetreat && c.combatKO &&
+      c.encyclopedia && c.deckbuilder && c.deckbuilderInspect && c.deckbuilderAdd &&
+      c.shop && c.shopPack && c.shopSingle && volPct > 0;
+    const criesAnyOn = volPct > 0 && (
+      (c.combat && (c.combatEntry || c.combatAttack || c.combatRetreat || c.combatKO)) ||
+      c.encyclopedia ||
+      (c.deckbuilder && (c.deckbuilderInspect || c.deckbuilderAdd)) ||
+      (c.shop && (c.shopPack || c.shopSingle))
+    );
+
+    document.getElementById('btn-preset-cries-all')?.classList.toggle('active', criesAllOn);
+    document.getElementById('btn-preset-cries-none')?.classList.toggle('active', !criesAnyOn);
+
     this.updatePreviewCard();
+    this.updateCryPreviewUI();
+  }
+
+  updateCryPreviewUI() {
+    const badge = document.getElementById('preview-cry-status-badge');
+    if (!badge) return;
+    const c = this.settings.cries;
+    const volPct = Math.round(this.getCryVolume() * 100);
+    const anyCryActive = volPct > 0 && (
+      (c.combat && (c.combatEntry || c.combatAttack || c.combatRetreat || c.combatKO)) ||
+      c.encyclopedia ||
+      (c.deckbuilder && (c.deckbuilderInspect || c.deckbuilderAdd)) ||
+      (c.shop && (c.shopPack || c.shopSingle))
+    );
+
+    if (anyCryActive) {
+      badge.className = 'preview-badge active';
+      badge.textContent = `🔊 Gritos Activos (${volPct}%)`;
+    } else {
+      badge.className = 'preview-badge inactive';
+      badge.textContent = '🔇 Gritos Silenciados';
+    }
+  }
+
+  triggerCryPreview(previewCfg) {
+    if (!previewCfg || !window.cryManager) return;
+    const sampleCard = document.getElementById('settings-cry-preview-card');
+    const caption = document.getElementById('settings-cry-preview-caption');
+    const vol = this.getCryVolume();
+    const effectiveVol = vol > 0 ? vol : 0.6;
+
+    if (caption) {
+      caption.textContent = `Reproduciendo: ${previewCfg.label}${vol <= 0 ? ' (volumen en 0%, prueba al 60%)' : ''}`;
+    }
+
+    if (sampleCard) {
+      sampleCard.classList.remove('cry-playing');
+      void sampleCard.offsetWidth;
+      sampleCard.classList.add('cry-playing');
+      setTimeout(() => sampleCard.classList.remove('cry-playing'), 500);
+    }
+
+    window.cryManager.playById(previewCfg.id, {
+      ko: !!previewCfg.ko,
+      fallbackId: previewCfg.fallbackId || null,
+      channel: 'preview',
+      interrupt: true,
+      volumeOverride: effectiveVol
+    });
   }
 
   updatePreviewCard() {
@@ -352,12 +525,88 @@ class SettingsManager {
         this.updatePreviewCard();
       });
     });
+
+    // Cries Presets
+    document.getElementById('btn-preset-cries-all')?.addEventListener('click', () => {
+      this.setCriesPreset('all');
+    });
+
+    document.getElementById('btn-preset-cries-none')?.addEventListener('click', () => {
+      this.setCriesPreset('none');
+    });
+
+    // Cries Volume Slider
+    const volRange = document.getElementById('range-cry-volume');
+    volRange?.addEventListener('input', (e) => {
+      const pct = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0));
+      this.settings.cries.volume = pct / 100;
+      const volVal = document.getElementById('val-cry-volume');
+      if (volVal) volVal.textContent = `${pct}%`;
+      this.syncModalInputs();
+      this.applySettings(true);
+    });
+
+    // Cries Granular Toggles
+    const cryToggleMap = [
+      ['toggle-cry-combat', 'combat'],
+      ['toggle-cry-combat-entry', 'combatEntry'],
+      ['toggle-cry-combat-attack', 'combatAttack'],
+      ['toggle-cry-combat-retreat', 'combatRetreat'],
+      ['toggle-cry-combat-ko', 'combatKO'],
+      ['toggle-cry-encyclopedia', 'encyclopedia'],
+      ['toggle-cry-deckbuilder', 'deckbuilder'],
+      ['toggle-cry-deckbuilder-inspect', 'deckbuilderInspect'],
+      ['toggle-cry-deckbuilder-add', 'deckbuilderAdd'],
+      ['toggle-cry-shop', 'shop'],
+      ['toggle-cry-shop-pack', 'shopPack'],
+      ['toggle-cry-shop-single', 'shopSingle']
+    ];
+    cryToggleMap.forEach(([elId, prop]) => {
+      document.getElementById(elId)?.addEventListener('change', (e) => {
+        this.settings.cries[prop] = e.target.checked;
+        this.syncModalInputs();
+        this.applySettings(true);
+      });
+    });
+
+    // Cries Preview Pills
+    document.querySelectorAll('.settings-cry-pills .cry-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.settings-cry-pills .cry-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+
+        const cryId = parseInt(pill.getAttribute('data-cry-id') || '25', 10);
+        const fallbackId = parseInt(pill.getAttribute('data-cry-fallback') || String(cryId), 10);
+        const ko = pill.getAttribute('data-cry-ko') === 'true';
+        const label = pill.getAttribute('data-cry-label') || `Pokémon #${cryId}`;
+        this.selectedCryPreview = { id: cryId, fallbackId, ko, label };
+
+        const img = pill.getAttribute('data-img');
+        const fallbackImg = pill.getAttribute('data-fallback');
+        const previewImg = document.getElementById('settings-cry-preview-img');
+        if (previewImg && img) {
+          previewImg.src = img;
+          previewImg.onerror = () => {
+            if (fallbackImg) previewImg.src = fallbackImg;
+          };
+        }
+
+        this.triggerCryPreview(this.selectedCryPreview);
+      });
+    });
+
+    // Click on preview card replays currently selected cry
+    document.getElementById('settings-cry-preview-card')?.addEventListener('click', () => {
+      this.triggerCryPreview(this.selectedCryPreview);
+    });
   }
 }
 
 class AppController {
   constructor() {
     window.appController = this;
+    this.cryManager = new CryManager();
+    window.cryManager = this.cryManager;
     this.settingsManager = new SettingsManager(this);
     window.appSettings = this.settingsManager;
     this.db = new CardDatabase();

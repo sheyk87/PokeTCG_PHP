@@ -35,6 +35,10 @@ Aplicación web completa de **Pokémon Trading Card Game (TCG)** desarrollada en
 - **Doble Transporte Multijugador**:
   - **HTTP Polling REST** (`api/online_duel.php`): Funciona en cualquier **hosting compartido** sin necesidad de consola SSH ni procesos en segundo plano.
   - **WebSocket Daemon RFC 6455** (`server.php`): Alternativa en tiempo real para servidores locales o VPS con acceso CLI.
+- **Sistema de Gritos Pokémon (Cries — Web Audio API)**:
+  - Biblioteca de **1.351 gritos oficiales** (`cries/*.ogg`): Pokédex Nacional `1`–`1025` + **326 formas alternas** `10001`–`10326` (Megaevoluciones, formas regionales de Alola/Galar/Hisui/Paldea, Gigantamax/VMAX, Primigenios y formas de combate) con caché LRU en memoria (`js/cryManager.js`, `js/cryFormMap.js`).
+  - Integrado en **Combate (Local y Online)** (entrada a Activo/Banca, evolución, ataque, retirada/cambio y efecto K.O. con tono grave/lento), **Enciclopedia** (al inspeccionar + botón 🔊), **Editor de Mazos** (al inspeccionar y al añadir cartas con anti-spam) y **Tienda** (cartas nuevas/raras al abrir sobres y compra de Singles).
+  - **Configuración Granular + Previsualización en Vivo**: control de volumen (0%–100%), presets rápidos, switches independientes para cada sección y sub-evento, y ejemplos interactivos en el modal de Configuración.
 
 ### 🛒 Tienda Pokémon (PokéShop), Economía y Colección
 - **Catálogo de 177 expansiones / 20.776 cartas** (`Sets/en.json` y `cards/en/*.json`), incluyendo la serie *Mega Evolution* hasta *Delta Reign* (`me6`) y *30th Celebration* (`me55` / `me55c`).
@@ -104,7 +108,7 @@ flowchart LR
     subgraph Storage["Persistencia y Activos"]
         MYSQL[("MySQL / MariaDB<br/>(11 Tablas InnoDB)")]
         CARDS["cards/en/*.json<br/>(177 Expansiones)"]
-        ASSETS["Assets/<br/>(Icons, Coins, Sleeves,<br/>Decks, Emblems, Battlefields)"]
+        ASSETS["Assets/ & cries/<br/>(Imágenes, Tableros y 1.351 Cries)"]
     end
 
     UI --> APP & DUEL & SHOP
@@ -159,9 +163,12 @@ poketcg/
 │   ├── encyclopedia.js        # Buscador y visor de enciclopedia de cartas
 │   ├── battlefieldEditor.js   # Editor visual de coordenadas de escenarios
 │   ├── database.js            # Carga asíncrona de catálogo JSON en cliente
+│   ├── cryManager.js          # Motor Web Audio API de gritos Pokémon con caché LRU y anti-spam
+│   ├── cryFormMap.js          # Mapeo verificado de formas alternas (10001-10326) y respaldo Pokédex
 │   ├── effectEngine.js        # Motor de efectos para partidas locales Vs I.A.
 │   └── gameRules.js           # Reglas auxiliares del tablero
 ├── cards/en/                  # 177 archivos JSON con definiciones de cartas por expansión (20.776 cartas)
+├── cries/                     # 1.351 archivos de audio de gritos Pokémon (1-1025 y 10001-10326)
 ├── Assets/                    # Imágenes (Battlefields, Coins, Decks, emblems, Icons, Sleeves)
 ├── Sets/                      # Catálogo maestro Sets/en.json (177 sets) e imágenes locales (Base Set)
 └── Reglas/                    # Reglamentos oficiales de Pokémon TCG en PDF/Markdown

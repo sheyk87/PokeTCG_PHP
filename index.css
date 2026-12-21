@@ -1266,6 +1266,142 @@ body.foil-disabled-combat #modal-discard-view .card-item[class*="rarity-"] {
   color: #ff453a;
 }
 
+/* Settings Sub-toggles (Cries granular options) */
+.settings-group-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.settings-group-card > .settings-row-item {
+  border: none;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.settings-subtoggles-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px 12px 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.16);
+  transition: opacity 0.2s ease;
+}
+
+.settings-subtoggles-group.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.settings-subrow-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.settings-subitem-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #e6ecf5;
+}
+
+.settings-switch.compact {
+  width: 40px;
+  height: 22px;
+}
+
+.settings-switch.compact .settings-slider:before {
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+}
+
+.settings-switch.compact input:checked + .settings-slider:before {
+  transform: translateX(18px);
+}
+
+/* Cry Live Preview Card & Pulse Effect */
+.settings-cry-sample-card {
+  cursor: pointer;
+}
+
+.cry-preview-play-hint {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(10, 12, 22, 0.85);
+  border: 1px solid var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s ease;
+}
+
+.settings-cry-sample-card:hover .cry-preview-play-hint {
+  transform: scale(1.12);
+}
+
+.settings-cry-sample-card.cry-playing {
+  box-shadow: 0 0 0 2px var(--color-primary), 0 0 22px rgba(255, 203, 5, 0.75);
+  animation: cryCardPulse 0.45s ease-out;
+}
+
+@keyframes cryCardPulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* Card Detail Zoom Modal Cry Button */
+.zoom-card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.zoom-cry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 203, 5, 0.14);
+  border: 1px solid rgba(255, 203, 5, 0.45);
+  border-radius: 20px;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.zoom-cry-btn:hover {
+  background: var(--color-primary);
+  color: #0b0c16;
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(255, 203, 5, 0.4);
+}
+
+.zoom-cry-btn.is-playing {
+  box-shadow: 0 0 14px rgba(255, 203, 5, 0.7);
+  transform: scale(1.05);
+}
+
 /* Count badge on deck database card */
 .db-card-count-badge {
   position: absolute;

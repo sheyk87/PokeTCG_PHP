@@ -1081,6 +1081,11 @@ export class DeckBuilder {
       this.currentDeck.cards.push({ cardId, count: 1 });
     }
 
+    // Reproducir grito del Pokémon al añadirlo al mazo (con control anti-spam en CryManager)
+    if (card.supertype === 'Pokémon' && window.cryManager) {
+      window.cryManager.playForCard(card, 'deckbuilderAdd');
+    }
+
     // Refresh UI
     this.renderCatalog();
     this.renderDeckWorkspace();

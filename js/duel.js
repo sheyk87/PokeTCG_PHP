@@ -180,6 +180,9 @@ export class Duel {
 
   async animateClash(attack, attacker, defender, finalDmg, isWeakness, isResistance) {
     if (!this.battleAnimationsEnabled) {
+      if (attacker?.card && window.cryManager) {
+        window.cryManager.playForCard(attacker.card, 'combatAttack');
+      }
       this.playSound('attack');
       const isPlayer = (attacker === this.player.active);
       const attackerEl = document.querySelector(isPlayer ? '#player-active .board-card' : '#opponent-active .board-card');
@@ -257,6 +260,9 @@ export class Duel {
 
     // Slam attacker
     attackerWrapper.classList.add('attack-slam');
+    if (attacker?.card && window.cryManager) {
+      window.cryManager.playForCard(attacker.card, 'combatAttack');
+    }
 
     // Impact timing (slam animation collision happens at 300ms)
     await new Promise(r => setTimeout(r, 300));
@@ -1004,6 +1010,7 @@ export class Duel {
             this.player.hand.splice(this.selectedHandCardIndex, 1);
             this.selectedHandCardIndex = null;
             this.addLog('player', `Colocaste a ${this.player.active.card.name} como tu Pokémon Activo.`);
+            window.cryManager?.playForCard(this.player.active.card, 'combatEntry');
 
             // AI places active automatically
             this.executeAISetupActive();
@@ -1031,6 +1038,7 @@ export class Duel {
             this.player.hand.splice(this.selectedHandCardIndex, 1);
             this.selectedHandCardIndex = null;
             this.addLog('player', `Colocaste a ${cardObj.card.name} en la Banca.`);
+            window.cryManager?.playForCard(cardObj.card, 'combatEntry');
             this.updateBoardUI();
             this.highlightPlayableBasicsInHand();
           } else if (cardObj.card.supertype === 'Pokémon' && !cardObj.card.subtypes?.includes('Basic')) {
@@ -1072,6 +1080,7 @@ export class Duel {
           this.player.hand.splice(this.selectedHandCardIndex, 1);
           this.selectedHandCardIndex = null;
           this.addLog('player', `Colocaste a ${card.name} en tu Banca.`);
+          window.cryManager?.playForCard(card, 'combatEntry');
           this.updateBoardUI();
           this.renderActionPanel();
           return;
@@ -1117,6 +1126,7 @@ export class Duel {
             this.selectedHandCardIndex = null;
             this.playSound('attach');
             this.addLog('player', `¡Evolucionaste a ${card.evolvesFrom} en ${card.name}!`);
+            window.cryManager?.playForCard(card, 'combatEntry');
             this.updateBoardUI();
             this.renderActionPanel();
             return;
@@ -1180,6 +1190,9 @@ export class Duel {
             result.log.forEach(l => this.addLog('player', l));
             this.player.discard.push(sourceCard);
             this.playSound('attach');
+            if (this.player.active?.card) {
+              window.cryManager?.playForCard(this.player.active.card, 'combatRetreat');
+            }
             success = true;
           } else {
             this.showWarning(result.log[0] || 'No se pudo cambiar el Pokémon.');
@@ -1194,6 +1207,9 @@ export class Duel {
             result.log.forEach(l => this.addLog('player', l));
             this.player.discard.push(sourceCard);
             this.playSound('attach');
+            if (this.opponent.active?.card) {
+              window.cryManager?.playForCard(this.opponent.active.card, 'combatRetreat');
+            }
             success = true;
           } else {
             this.showWarning(result.log[0] || 'No se pudo usar Ráfaga de Viento.');
@@ -1262,6 +1278,7 @@ export class Duel {
       if (this.player.active) {
         this.player.active.specialCondition = null;
         this.player.active.toxicPoison = false;
+        window.cryManager?.playForCard(this.player.active.card, 'combatRetreat');
       }
 
       this.phase = 'active';
@@ -1673,6 +1690,7 @@ export class Duel {
     // 1. Check Active
     const activePkmn = user.active;
     if (activePkmn && activePkmn.damage >= activePkmn.card.hp) {
+      window.cryManager?.playForCard(activePkmn.card, 'combatKO', { ko: true });
       this.addLog('system', `¡${activePkmn.card.name} de ${user.name} fue debilitado (K.O.)!`);
       this.showWarning(`¡${activePkmn.card.name} de ${user.name} fue debilitado!`);
 
@@ -1716,6 +1734,7 @@ export class Duel {
     for (let i = 0; i < user.bench.length; i++) {
       const pkmn = user.bench[i];
       if (pkmn && pkmn.damage >= pkmn.card.hp) {
+        window.cryManager?.playForCard(pkmn.card, 'combatKO', { ko: true });
         this.addLog('system', `¡${pkmn.card.name} de la banca de ${user.name} fue debilitado (K.O.)!`);
         this.showWarning(`¡${pkmn.card.name} de la banca de ${user.name} fue debilitado!`);
 
@@ -2461,6 +2480,7 @@ export class Duel {
       this.opponent.bench[benchedIdx] = null;
       if (this.opponent.active) {
         this.opponent.active.specialCondition = null;
+        window.cryManager?.playForCard(this.opponent.active.card, 'combatRetreat');
       }
       this.addLog('opponent', `Gary (AI) promovió a ${this.opponent.active.card.name} al puesto Activo.`);
     }
@@ -2480,6 +2500,7 @@ export class Duel {
         c.turnPlaced = this.turnNumber;
         this.opponent.hand = this.opponent.hand.filter(item => item.instanceId !== c.instanceId);
         this.addLog('opponent', `Gary (AI) colocó a ${c.card.name} en su banca.`);
+        window.cryManager?.playForCard(c.card, 'combatEntry');
         await new Promise(r => setTimeout(r, 600));
         this.updateBoardUI();
       }
@@ -2503,6 +2524,7 @@ export class Duel {
         targetObj.turnPlaced = this.turnNumber;
         this.opponent.hand = this.opponent.hand.filter(item => item.instanceId !== c.instanceId);
         this.playSound('attach');
+        window.cryManager?.playForCard(c.card, 'combatEntry');
         await new Promise(r => setTimeout(r, 600));
         this.updateBoardUI();
       }

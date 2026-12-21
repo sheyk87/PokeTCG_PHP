@@ -114,7 +114,12 @@ export class ShopController {
       const cardFlipper = document.getElementById('pack-animated-card');
       if (cardFlipper && !cardFlipper.classList.contains('flipped')) {
         cardFlipper.classList.add('flipped');
-        this.playCardFlipSound();
+        const currentCard = this.currentPackOpening?.allPulledCards?.[this.currentCardIndex];
+        if (currentCard) {
+          this.playCardRevealSound(currentCard);
+        } else {
+          this.playCardFlipSound();
+        }
       }
     });
   }
@@ -780,6 +785,12 @@ export class ShopController {
       this.appController.userCollection.add(cardId);
       this.updateCoinsDisplay();
 
+      // Reproducir grito del Pokémon comprado si está activado en Configuración
+      const purchasedCard = this.db.getCardById(cardId);
+      if (purchasedCard && purchasedCard.supertype === 'Pokémon' && window.cryManager) {
+        window.cryManager.playForCard(purchasedCard, 'shopSingle');
+      }
+
       // Refrescar mercado y vistas activas
       this.renderSinglesMarket();
       if (window.deckBuilder && typeof window.deckBuilder.renderCatalogGrid === 'function') {
@@ -888,6 +899,14 @@ export class ShopController {
       this.playFanfareSound();
     } else {
       this.playCardFlipSound();
+    }
+
+    // En apertura de sobres, reproducir el grito solo en Pokémon nuevos o de rareza Rara o superior
+    if (card && card.supertype === 'Pokémon' && window.cryManager) {
+      const isRareOrHigher = tier === 'rare' || tier === 'holo' || tier === 'ultra' || tier === 'secret';
+      if (card.isNew || isRareOrHigher) {
+        window.cryManager.playForCard(card, 'shopPack', { interrupt: false });
+      }
     }
   }
 
